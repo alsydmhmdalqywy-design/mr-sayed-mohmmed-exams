@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة نتائج امتحانات Mr. Sayed Mohamed</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#16284c',
+                            900: '#0f1c38',
+                            950: '#081022',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Print Styles for Student Result Certificate */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #result-certificate-area, #result-certificate-area * {
+                visibility: visible;
+            }
+            #result-certificate-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: 2px solid #0f1c38 !important;
+                margin: 0 !important;
+                padding: 24px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-arabic bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-gold-500 selection:text-white">
+
+    <!-- ================= NAVBAR / HEADER ================= -->
+    <header class="bg-navy-900 text-white border-b border-white/10 shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center py-3.5 sm:py-4 gap-3">
+                
+                <!-- Brand Identity -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-english font-extrabold text-lg sm:text-xl shadow-md shrink-0">
+                        SM
+                    </div>
+                    <div>
+                        <h1 dir="ltr" class="font-english font-extrabold text-base sm:text-2xl text-white tracking-tight text-left leading-none">
+                            Mr. Sayed Mohamed
+                        </h1>
+                        <p class="text-[11px] sm:text-sm text-gold-400 font-semibold mt-1">
+                            بوابة نتائج الامتحانات والتقييمات الدورية
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher Buttons (Prominent & Touch-Friendly) -->
+                <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="sharePortalLink()" title="مشاركة رابط البوابة" class="px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span class="hidden md:inline">مشاركة الرابط</span>
+                    </button>
+                    <button type="button" id="nav-student-btn" onclick="switchView('student')" class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-gold-500 text-navy-950 shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>استعلام الطلاب</span>
+                    </button>
+                    <button type="button" id="nav-admin-btn" onclick="handleAdminAccess()" class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-white/15 hover:bg-gold-500 hover:text-navy-950 text-white border border-gold-400/50 shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-user-shield text-gold-400"></i>
+                        <span>دخول المعلم / لوحة التحكم</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+
+        <!-- =========================================================
+             VIEW 1: STUDENT RESULT LOOKUP (الواجهة الرئيسية للطلاب)
+             ========================================================= -->
+        <section id="student-view" class="space-y-8">
+            
+            <!-- Hero Banner & Search Card -->
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl border border-white/10 relative overflow-hidden">
+                    <!-- Decorative Circles -->
+                    <div class="absolute -top-16 -left-16 w-48 h-48 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="absolute -bottom-16 -right-16 w-48 h-48 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                    <div class="relative z-10 text-center mb-8">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-gold-400 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-award"></i>
+                            <span>نتائج الاختبارات الشهرية والشاملة</span>
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">استعلم عن نتيجتك الآن</h2>
+                        <p class="text-slate-300 text-sm sm:text-base mt-2">
+                            اختر الصف الدراسي وأدخل كود الطالب (رقم الجلوس) أو الاسم لعرض النتيجة والتقييم فوراً
+                        </p>
+                    </div>
+
+                    <!-- Search Form -->
+                    <form id="search-result-form" class="relative z-10 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                            <!-- Grade Selector -->
+                            <div class="sm:col-span-5">
+                                <label for="search-grade" class="block text-xs font-bold text-slate-300 mb-1.5">الصف الدراسي</label>
+                                <select id="search-grade" class="w-full px-4 py-3.5 rounded-2xl bg-white text-navy-950 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                                    <option value="all">جميع الصفوف الدراسية</option>
+                                    <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                                    <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                                    <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                                    <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                                    <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                                    <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                                </select>
+                            </div>
+
+                            <!-- Student Code / Name Input -->
+                            <div class="sm:col-span-7">
+                                <label for="search-query" class="block text-xs font-bold text-slate-300 mb-1.5">كود الطالب / رقم الجلوس أو الاسم</label>
+                                <div class="relative">
+                                    <input type="text" id="search-query" required placeholder="مثال: 101 أو أحمد محمود"
+                                           class="w-full px-4 py-3.5 pl-11 rounded-2xl bg-white text-navy-950 font-bold text-sm placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-400">
+                                    <i class="fa-solid fa-id-card text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-base shadow-lg shadow-gold-500/20 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>عرض النتيجة</span>
+                        </button>
+                    </form>
+
+                    <!-- Demo Codes Hint for Immediate Testing -->
+                    <div class="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
+                        <span class="text-gold-400 font-bold"><i class="fa-solid fa-flask ml-1"></i>أكواد تجريبية سريعة:</span>
+                        <button type="button" onclick="quickSearch('101')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-english font-bold transition-colors">101</button>
+                        <button type="button" onclick="quickSearch('102')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-english font-bold transition-colors">102</button>
+                        <button type="button" onclick="quickSearch('103')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-english font-bold transition-colors">103</button>
+                        <button type="button" onclick="quickSearch('104')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-english font-bold transition-colors">104</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Alert / Not Found Message -->
+            <div id="search-error-box" class="hidden max-w-3xl mx-auto p-5 rounded-2xl bg-red-50 border border-red-200 text-red-800 flex items-center gap-3 shadow-sm">
+                <i class="fa-solid fa-circle-exclamation text-red-500 text-2xl shrink-0"></i>
+                <div>
+                    <h4 class="font-bold text-base">لم يتم العثور على نتيجة مطابقة!</h4>
+                    <p class="text-sm text-red-700 mt-0.5">تأكد من كتابة كود الطالب أو الاسم بشكل صحيح، أو اختر "جميع الصفوف الدراسية" وأعد المحاولة.</p>
+                </div>
+            </div>
+
+            <!-- Multiple Matches Selector (if searching by common first name) -->
+            <div id="multiple-matches-box" class="hidden max-w-3xl mx-auto bg-white rounded-2xl p-6 border border-slate-200 shadow-md">
+                <h3 class="font-bold text-navy-900 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-users text-gold-600"></i>
+                    <span>تم العثور على أكثر من طالب مطابق، اختر الطالب لعرض نتيجته:</span>
+                </h3>
+                <div id="multiple-matches-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- ================= RESULT DISPLAY CARD (CERTIFICATE) ================= -->
+            <div id="result-display-wrapper" class="hidden max-w-3xl mx-auto">
+                <div id="result-certificate-area" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-2 border-navy-900/10 relative overflow-hidden">
+                    
+                    <!-- Top Watermark / Header -->
+                    <div class="flex flex-col sm:flex-row justify-between items-center pb-6 border-b-2 border-slate-100 gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 font-english font-extrabold text-xl flex items-center justify-center">
+                                SM
+                            </div>
+                            <div>
+                                <div dir="ltr" class="font-english font-extrabold text-xl text-navy-900 text-left">Mr. Sayed Mohamed</div>
+                                <div class="text-xs font-bold text-slate-500">إشعار نتيجة امتحان رسمي</div>
+                            </div>
+                        </div>
+
+                        <div id="res-badge" class="px-5 py-2 rounded-full font-extrabold text-sm flex items-center gap-2">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Student Info Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6 bg-slate-50 p-5 rounded-2xl border border-slate-200/70">
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">اسم الطالب</span>
+                            <span id="res-student-name" class="text-lg font-extrabold text-navy-900">--</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">كود الطالب / رقم الجلوس</span>
+                            <span id="res-student-code" class="text-lg font-extrabold text-gold-600 font-english">--</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">الصف الدراسي</span>
+                            <span id="res-student-grade" class="text-base font-bold text-slate-800">--</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 font-semibold block">اسم الامتحان / التقييم</span>
+                            <span id="res-exam-title" class="text-base font-bold text-slate-800">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Score & Percentage Showcase -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6 text-center">
+                        <div class="p-5 rounded-2xl bg-navy-900 text-white">
+                            <span class="text-xs text-slate-300 block mb-1">الدرجة المستحقة</span>
+                            <div class="text-3xl font-extrabold font-english text-gold-400">
+                                <span id="res-score">0</span> <span class="text-lg text-white/70">/ <span id="res-total">0</span></span>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-100 border border-slate-200">
+                            <span class="text-xs text-slate-500 font-bold block mb-1">النسبة المئوية</span>
+                            <div id="res-percentage" class="text-3xl font-extrabold font-english text-navy-900">0%</div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-100 border border-slate-200">
+                            <span class="text-xs text-slate-500 font-bold block mb-1">التقدير العام</span>
+                            <div id="res-evaluation" class="text-2xl font-extrabold text-navy-900 mt-1">--</div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-xs font-bold text-slate-500 mb-1.5">
+                            <span>مؤشر الأداء</span>
+                            <span id="res-bar-label">0%</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="res-progress-bar" class="h-full bg-gold-500 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Encouraging Note -->
+                    <div class="p-5 rounded-2xl bg-amber-50/90 border border-amber-200 flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-gold-500 text-navy-950 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-quote-right"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">
+                                ملاحظة وتوجيه <span dir="ltr" class="font-english">Mr. Sayed Mohamed</span>:
+                            </h4>
+                            <p id="res-teacher-note" class="text-sm sm:text-base font-bold text-slate-800 mt-1 leading-relaxed">
+                                --
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Signature & Actions -->
+                    <div class="mt-8 pt-5 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="text-center sm:text-right">
+                            <span class="text-xs text-slate-400 block">توقيع المعلم</span>
+                            <span dir="ltr" class="font-english font-extrabold text-navy-900 text-base">Mr. Sayed Mohamed</span>
+                        </div>
+
+                        <div class="flex items-center gap-3 no-print w-full sm:w-auto">
+                            <button type="button" onclick="window.print()" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-print text-gold-400"></i>
+                                <span>طباعة / حفظ كملف PDF</span>
+                            </button>
+                            <button type="button" onclick="clearSearchResult()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all">
+                                بحث جديد
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: TEACHER ADMIN PANEL (لوحة تحكم المعلم)
+             ========================================================= -->
+        <section id="admin-view" class="hidden space-y-8">
+            
+            <!-- Admin Header Bar -->
+            <div class="bg-navy-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-gold-400 text-xs font-bold mb-1">
+                        <i class="fa-solid fa-lock-open"></i>
+                        <span>وضع الإدارة مفعّل</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">لوحة إدارة نتائج الطلاب</h2>
+                    <p class="text-slate-300 text-sm mt-1">أضف نتائج جديدة، عدّل الدرجات، أو قم باستيراد قائمة طلاب دفعة واحدة.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" onclick="openChangePinModal()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-gold-400 font-bold text-sm border border-gold-400/30 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-key"></i>
+                        <span>تغيير الرقم السري</span>
+                    </button>
+                    <button type="button" onclick="openBulkImportModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-file-import text-gold-400"></i>
+                        <span>إضافة سريعة لعدة طلاب</span>
+                    </button>
+                    <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 font-bold text-sm border border-red-400/20 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>استعادة البيانات التجريبية</span>
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-white/10 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>قفل اللوحة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Statistics Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500">إجمالي الطلاب</span>
+                        <div class="w-9 h-9 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div id="stat-total-students" class="text-2xl sm:text-3xl font-extrabold text-navy-900 font-english mt-2">0</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500">متوسط النسبة المئوية</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div id="stat-avg-score" class="text-2xl sm:text-3xl font-extrabold text-navy-900 font-english mt-2">0%</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500">أعلى نسبة محققة</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                    </div>
+                    <div id="stat-highest-score" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-english mt-2">0%</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500">نسبة النجاح (≥ 50%)</span>
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 flex items-center justify-center">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                    </div>
+                    <div id="stat-pass-rate" class="text-2xl sm:text-3xl font-extrabold text-blue-600 font-english mt-2">0%</div>
+                </div>
+            </div>
+
+            <!-- Add / Edit Student Result Form -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 id="form-section-title" class="text-xl font-extrabold text-navy-900 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-gold-500"></i>
+                        <span>إضافة نتيجة طالب جديدة</span>
+                    </h3>
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEditMode()" class="hidden px-4 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-300">
+                        إلغاء التعديل
+                    </button>
+                </div>
+
+                <form id="admin-result-form" class="space-y-5">
+                    <input type="hidden" id="edit-record-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم الطالب بالكامل *</label>
+                            <input type="text" id="admin-name" required placeholder="مثال: عمر خالد محمود"
+                                   class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm font-semibold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">كود الطالب / رقم الجلوس *</label>
+                            <input type="text" id="admin-code" required placeholder="مثال: 105"
+                                   class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm font-english font-bold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">الصف الدراسي *</label>
+                            <select id="admin-grade" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm font-semibold">
+                                <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                                <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                                <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">عنوان الامتحان *</label>
+                            <input type="text" id="admin-exam" required placeholder="مثال: امتحان شهر أكتوبر الشامل"
+                                   class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm font-semibold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">درجة الطالب *</label>
+                            <input type="number" step="0.5" min="0" id="admin-score" required placeholder="مثال: 46"
+                                   class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm font-english font-bold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">الدرجة النهائية للامتحان *</label>
+                            <input type="number" step="0.5" min="1" id="admin-total" required value="50"
+                                   class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm font-english font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظة المعلم للطالب (اختياري - تُولّد تلقائياً إذا تُركت فارغة)</label>
+                        <input type="text" id="admin-note" placeholder="اكتب رسالة تشجيعية أو توجيه للطالب..."
+                               class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-2">
+                        <button type="submit" id="admin-submit-btn" class="px-8 py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk text-gold-400"></i>
+                            <span>حفظ النتيجة</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Management Table -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <h3 class="text-xl font-extrabold text-navy-900">سجل النتائج المسجلة</h3>
+                    
+                    <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                        <select id="admin-filter-grade" onchange="renderAdminTable()" class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-700 focus:outline-none">
+                            <option value="all">كل الصفوف</option>
+                            <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                            <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                            <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                            <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                            <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                            <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                        </select>
+                        <input type="text" id="admin-filter-search" oninput="renderAdminTable()" placeholder="فلترة بالاسم أو الكود..."
+                               class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-navy-900 text-white text-xs sm:text-sm">
+                                <th class="py-3.5 px-4 font-bold">الكود</th>
+                                <th class="py-3.5 px-4 font-bold">اسم الطالب</th>
+                                <th class="py-3.5 px-4 font-bold">الصف الدراسي</th>
+                                <th class="py-3.5 px-4 font-bold">الامتحان</th>
+                                <th class="py-3.5 px-4 font-bold">الدرجة</th>
+                                <th class="py-3.5 px-4 font-bold">التقدير</th>
+                                <th class="py-3.5 px-4 font-bold text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-200 text-sm">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-navy-950 text-slate-400 py-6 border-t border-white/10 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-right text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-gold-500 text-navy-950 font-english font-extrabold flex items-center justify-center text-xs">SM</span>
+                <span dir="ltr" class="font-english font-bold text-white">Mr. Sayed Mohamed</span>
+            </div>
+            <p>بوابة النتائج الإلكترونية &copy; <span id="current-year"></span> — جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <!-- ================= ADMIN PIN LOGIN MODAL ================= -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
+            <button type="button" onclick="closePinModal()" aria-label="إغلاق" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-navy-900 text-center">دخول لوحة تحكم المعلم</h3>
+            <p class="text-slate-500 text-sm text-center mt-1">أدخل الرقم السري لإدارة النتائج والدرجات</p>
+
+            <form id="pin-form" class="mt-6 space-y-4">
+                <input type="password" id="pin-input" maxlength="12" required autocomplete="current-password" placeholder="••••"
+                       class="w-full py-3.5 px-4 text-center text-2xl tracking-widest font-english font-extrabold rounded-2xl bg-slate-100 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none">
+                
+                <div id="pin-error" class="hidden text-red-600 text-xs font-bold text-center bg-red-50 py-2.5 px-3 rounded-xl border border-red-200">
+                    الرقم السري غير صحيح، تأكد من الرقم وحاول مرة أخرى.
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-lg transition-all cursor-pointer">
+                    دخول اللوحة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= CHANGE PIN MODAL ================= -->
+    <div id="change-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
+            <button type="button" onclick="closeChangePinModal()" aria-label="إغلاق" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-key"></i>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-navy-900 text-center">تغيير الرقم السري للوحة التحكم</h3>
+            <p class="text-slate-500 text-xs sm:text-sm text-center mt-1">قم بتعيين رقم سري جديد لحماية نتائج الطلاب</p>
+
+            <form id="change-pin-form" class="mt-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الرقم السري الحالي</label>
+                    <input type="password" id="current-pin-input" maxlength="12" required placeholder="••••"
+                           class="w-full py-3 px-4 text-center text-lg tracking-widest font-english font-bold rounded-xl bg-slate-100 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الرقم السري الجديد (4 أرقام أو أحرف على الأقل)</label>
+                    <input type="password" id="new-pin-input" minlength="4" maxlength="12" required placeholder="••••"
+                           class="w-full py-3 px-4 text-center text-lg tracking-widest font-english font-bold rounded-xl bg-slate-100 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">تأكيد الرقم السري الجديد</label>
+                    <input type="password" id="confirm-pin-input" minlength="4" maxlength="12" required placeholder="••••"
+                           class="w-full py-3 px-4 text-center text-lg tracking-widest font-english font-bold rounded-xl bg-slate-100 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none">
+                </div>
+
+                <div id="change-pin-error" class="hidden text-red-600 text-xs font-bold text-center"></div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeChangePinModal()" class="px-5 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-md transition-all">حفظ الرقم السري الجديد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= BULK IMPORT MODAL ================= -->
+    <div id="bulk-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative max-h-[90vh] overflow-y-auto">
+            <button type="button" onclick="closeBulkImportModal()" aria-label="إغلاق" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h3 class="text-xl font-extrabold text-navy-900 mb-2">إضافة سريعة لعدة طلاب دفعة واحدة</h3>
+            <p class="text-slate-600 text-xs sm:text-sm mb-4">
+                أدخل بيانات كل طالب في سطر منفصل بالصيغة التالية (مفصولة بفاصلة <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">,</code>):<br>
+                <span class="font-bold text-navy-800">الكود, اسم الطالب, الدرجة</span>
+            </p>
+
+            <form id="bulk-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الصف الدراسي الموحد</label>
+                        <select id="bulk-grade" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                            <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                            <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                            <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                            <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                            <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                            <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الامتحان</label>
+                        <input type="text" id="bulk-exam" required value="اختبار تقييمي شامل" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الدرجة النهائية</label>
+                        <input type="number" id="bulk-total" required value="50" min="1" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-english font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">قائمة الطلاب (سطر لكل طالب)</label>
+                    <textarea id="bulk-textarea" rows="5" required placeholder="201, كريم محمود حسن, 49&#10;202, سلمى إبراهيم علي, 44&#10;203, يوسف طارق سمير, 38"
+                              class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-gold-500 focus:bg-white focus:outline-none text-sm leading-relaxed"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeBulkImportModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm">استيراد وحفظ الكل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast-notification" class="fixed bottom-5 left-5 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-2xl bg-navy-900 text-white shadow-2xl border border-white/10 text-sm font-bold transition-all">
+        <i class="fa-solid fa-circle-check text-gold-400 text-lg"></i>
+        <span id="toast-message">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // Storage Keys & PIN Management
+        const STORAGE_KEY = 'mr_sayed_mohamed_exam_results_v1';
+        const PIN_STORAGE_KEY = 'mr_sayed_mohamed_admin_pin_v1';
+        const DEFAULT_PIN = '1234';
+        let isAdminAuthenticated = false;
+
+        // Sample Initial Data
+        const initialDemoResults = [
+            {
+                id: 'rec_1',
+                code: '101',
+                name: 'أحمد محمود حسن',
+                grade: 'الصف الثالث الثانوي',
+                exam: 'امتحان شهر أكتوبر الشامل',
+                score: 49,
+                total: 50,
+                note: 'أداء استثنائي ومتميز جداً! استمر على هذا المستوى الرائع نحو القمة.'
+            },
+            {
+                id: 'rec_2',
+                code: '102',
+                name: 'مريم طارق عبد الله',
+                grade: 'الصف الثاني الثانوي',
+                exam: 'امتحان شهر أكتوبر الشامل',
+                score: 43,
+                total: 50,
+                note: 'ممتازة يا مريم! مجهود رائع وتركيز واضح، القادم أفضل بإذن الله.'
+            },
+            {
+                id: 'rec_3',
+                code: '103',
+                name: 'يوسف إبراهيم سعيد',
+                grade: 'الصف الأول الثانوي',
+                exam: 'اختبار الوحدة الأولى',
+                score: 36,
+                total: 50,
+                note: 'مستوى جيد جداً، تحتاج فقط لمراجعة بعض النقاط البسيطة لترتقي للامتياز.'
+            },
+            {
+                id: 'rec_4',
+                code: '104',
+                name: 'زياد محمد علي',
+                grade: 'الصف الثالث الإعدادي',
+                exam: 'التقييم الأسبوعي الثالث',
+                score: 22,
+                total: 50,
+                note: 'تحتاج إلى مزيد من التركيز والمذاكرة بانتظام، تواصل معي لمراجعة الدروس التي فاتتك.'
+            }
+        ];
+
+        // Retrieve stored PIN safely
+        function getAdminPin() {
+            try {
+                const saved = localStorage.getItem(PIN_STORAGE_KEY);
+                return (saved && saved.trim().length > 0) ? saved.trim() : DEFAULT_PIN;
+            } catch (e) {
+                return DEFAULT_PIN;
+            }
+        }
+
+        // Convert Arabic/Hindi digits (٠١٢٣٤٥٦٧٨٩) to Western digits (0123456789)
+        function normalizeDigits(str) {
+            return String(str || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        }
+
+        // Retrieve Results Array from localStorage
+        function getResults() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialDemoResults));
+                    return [...initialDemoResults];
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return [...initialDemoResults];
+            }
+        }
+
+        // Save Results Array to localStorage
+        function saveResults(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                showToast('حدث خطأ أثناء حفظ البيانات محلياً');
+            }
+        }
+
+        // Evaluate Percentage & Grade Label
+        function evaluatePerformance(score, total) {
+            const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+            if (pct >= 90) {
+                return {
+                    pct,
+                    label: 'امتياز مع مرتبة الشرف',
+                    badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+                    icon: 'fa-crown',
+                    barColor: 'bg-emerald-500',
+                    defaultNote: 'أداء استثنائي ومشرف! فخور بتفوقك واستمر على هذا المستوى الرائع.'
+                };
+            } else if (pct >= 80) {
+                return {
+                    pct,
+                    label: 'ممتاز',
+                    badgeClass: 'bg-blue-100 text-blue-800 border border-blue-200',
+                    icon: 'fa-star',
+                    barColor: 'bg-blue-500',
+                    defaultNote: 'نتيجة ممتازة تدل على اجتهادك وتركيزك، خطوة بسيطة تفصلك عن الدرجة النهائية!'
+                };
+            } else if (pct >= 65) {
+                return {
+                    pct,
+                    label: 'جيد جداً',
+                    badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
+                    icon: 'fa-thumbs-up',
+                    barColor: 'bg-gold-500',
+                    defaultNote: 'مستوى جيد جداً، بمزيد من الحل والتدريب ستحقق أعلى الدرجات بإذن الله.'
+                };
+            } else if (pct >= 50) {
+                return {
+                    pct,
+                    label: 'ناجح (مقبول)',
+                    badgeClass: 'bg-orange-100 text-orange-800 border border-orange-200',
+                    icon: 'fa-check',
+                    barColor: 'bg-orange-500',
+                    defaultNote: 'اجتزت الاختبار بنجاح، لكن لديك قدرات أكبر بكثير—راجع أخطاءك واستعد بقوة للقادم.'
+                };
+            } else {
+                return {
+                    pct,
+                    label: 'يحتاج إلى متابعة وتحسين',
+                    badgeClass: 'bg-red-100 text-red-800 border border-red-200',
+                    icon: 'fa-triangle-exclamation',
+                    barColor: 'bg-red-500',
+                    defaultNote: 'لا تيأس، هذه مجرد بداية للتعلم. راجع الشرح جيداً وتواصل معي لتعويض ما فاتك.'
+                };
+            }
+        }
+
+        // Toast Notification Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3500);
+        }
+
+        // Copy / Share Portal Link Helper
+        function sharePortalLink() {
+            const portalTitle = 'بوابة نتائج امتحانات Mr. Sayed Mohamed';
+            const currentUrl = window.location.href;
+            const shareText = `${portalTitle}
+${currentUrl}`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ عنوان ورابط البوابة للحافظة بنجاح!');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي، يمكنك نسخ الرابط من شريط المتصفح.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // ================= VIEW NAVIGATION & ADMIN ACCESS =================
+        function switchView(viewName) {
+            const studentView = document.getElementById('student-view');
+            const adminView = document.getElementById('admin-view');
+            const studentBtn = document.getElementById('nav-student-btn');
+            const adminBtn = document.getElementById('nav-admin-btn');
+
+            if (viewName === 'admin') {
+                studentView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+
+                adminBtn.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-gold-500 text-navy-950 shadow-md transition-all flex items-center gap-2 cursor-pointer';
+                studentBtn.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all flex items-center gap-2 cursor-pointer';
+
+                updateAdminStats();
+                renderAdminTable();
+            } else {
+                adminView.classList.add('hidden');
+                studentView.classList.remove('hidden');
+
+                studentBtn.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-gold-500 text-navy-950 shadow-md transition-all flex items-center gap-2 cursor-pointer';
+                adminBtn.className = 'flex-1 sm:flex-initial justify-center px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-white/15 hover:bg-gold-500 hover:text-navy-950 text-white border border-gold-400/50 shadow-md transition-all flex items-center gap-2 cursor-pointer';
+            }
+        }
+
+        function handleAdminAccess() {
+            if (isAdminAuthenticated) {
+                switchView('admin');
+            } else {
+                openPinModal();
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            switchView('student');
+            showToast('تم قفل لوحة تحكم المعلم بنجاح');
+        }
+
+        // ================= PIN LOGIN MODAL LOGIC =================
+        function openPinModal() {
+            const modal = document.getElementById('pin-modal');
+            const input = document.getElementById('pin-input');
+            const error = document.getElementById('pin-error');
+            input.value = '';
+            error.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById('pin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Close modals on outside backdrop click
+        document.getElementById('pin-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'pin-modal') closePinModal();
+        });
+        document.getElementById('change-pin-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'change-pin-modal') closeChangePinModal();
+        });
+        document.getElementById('bulk-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'bulk-modal') closeBulkImportModal();
+        });
+
+        // Handle PIN form submission (supports Enter key & button click + Arabic numerals)
+        document.getElementById('pin-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawEntered = document.getElementById('pin-input').value.trim();
+            const entered = normalizeDigits(rawEntered);
+            const actualPin = normalizeDigits(getAdminPin());
+
+            if (entered === actualPin) {
+                isAdminAuthenticated = true;
+                closePinModal();
+                switchView('admin');
+                showToast('مرحباً بك يا Mr. Sayed Mohamed في لوحة التحكم');
+            } else {
+                const errBox = document.getElementById('pin-error');
+                errBox.classList.remove('hidden');
+                document.getElementById('pin-input').select();
+            }
+        });
+
+        // ================= CHANGE PIN MODAL LOGIC =================
+        function openChangePinModal() {
+            document.getElementById('change-pin-form').reset();
+            document.getElementById('change-pin-error').classList.add('hidden');
+            document.getElementById('change-pin-modal').classList.remove('hidden');
+            document.getElementById('change-pin-modal').classList.add('flex');
+            setTimeout(() => document.getElementById('current-pin-input').focus(), 100);
+        }
+
+        function closeChangePinModal() {
+            document.getElementById('change-pin-modal').classList.add('hidden');
+            document.getElementById('change-pin-modal').classList.remove('flex');
+        }
+
+        document.getElementById('change-pin-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const currentPin = normalizeDigits(document.getElementById('current-pin-input').value.trim());
+            const newPin = normalizeDigits(document.getElementById('new-pin-input').value.trim());
+            const confirmPin = normalizeDigits(document.getElementById('confirm-pin-input').value.trim());
+            const errorEl = document.getElementById('change-pin-error');
+
+            errorEl.classList.add('hidden');
+
+            if (currentPin !== normalizeDigits(getAdminPin())) {
+                errorEl.textContent = 'الرقم السري الحالي غير صحيح.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (newPin.length < 4) {
+                errorEl.textContent = 'يجب أن يتكون الرقم السري الجديد من 4 خانات على الأقل.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (newPin !== confirmPin) {
+                errorEl.textContent = 'الرقم السري الجديد وتأكيده غير متطابقين.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            localStorage.setItem(PIN_STORAGE_KEY, newPin);
+            closeChangePinModal();
+            showToast('تم تغيير الرقم السري وحفظه بنجاح!');
+        });
+
+        // ================= STUDENT SEARCH & DISPLAY LOGIC =================
+        document.getElementById('search-result-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            performStudentSearch();
+        });
+
+        function quickSearch(code) {
+            document.getElementById('search-grade').value = 'all';
+            document.getElementById('search-query').value = code;
+            performStudentSearch();
+        }
+
+        function performStudentSearch() {
+            const selectedGrade = document.getElementById('search-grade').value;
+            const rawQuery = document.getElementById('search-query').value.trim();
+            const query = normalizeDigits(rawQuery).toLowerCase();
+
+            const errorBox = document.getElementById('search-error-box');
+            const multiBox = document.getElementById('multiple-matches-box');
+            const resultWrapper = document.getElementById('result-display-wrapper');
+
+            errorBox.classList.add('hidden');
+            multiBox.classList.add('hidden');
+            resultWrapper.classList.add('hidden');
+
+            if (!query) return;
+
+            const allResults = getResults();
+            const matches = allResults.filter(item => {
+                const gradeMatch = (selectedGrade === 'all') || (item.grade === selectedGrade);
+                const codeMatch = normalizeDigits(item.code).toLowerCase() === query;
+                const nameMatch = item.name.toLowerCase().includes(query);
+                return gradeMatch && (codeMatch || nameMatch);
+            });
+
+            if (matches.length === 0) {
+                errorBox.classList.remove('hidden');
+            } else if (matches.length === 1) {
+                displayResultCard(matches[0]);
+            } else {
+                // Exact code match takes priority if available
+                const exactCode = matches.find(m => normalizeDigits(m.code).toLowerCase() === query);
+                if (exactCode) {
+                    displayResultCard(exactCode);
+                    return;
+                }
+
+                // Show selection list for multiple name matches
+                const listContainer = document.getElementById('multiple-matches-list');
+                listContainer.innerHTML = '';
+                matches.forEach(student => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'p-4 rounded-xl bg-slate-50 hover:bg-navy-900 hover:text-white border border-slate-200 text-right transition-all flex items-center justify-between group';
+                    btn.innerHTML = `
+                        <div>
+                            <div class="font-bold text-sm">${student.name}</div>
+                            <div class="text-xs text-slate-500 group-hover:text-slate-300 mt-0.5">${student.grade} — ${student.exam}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-gold-500/20 text-gold-700 group-hover:bg-gold-500 group-hover:text-navy-950 font-english font-extrabold text-xs">
+                            #${student.code}
+                        </span>
+                    `;
+                    btn.onclick = () => {
+                        multiBox.classList.add('hidden');
+                        displayResultCard(student);
+                    };
+                    listContainer.appendChild(btn);
+                });
+                multiBox.classList.remove('hidden');
+            }
+        }
+
+        function displayResultCard(record) {
+            const evalData = evaluatePerformance(Number(record.score), Number(record.total));
+
+            document.getElementById('res-student-name').textContent = record.name;
+            document.getElementById('res-student-code').textContent = record.code;
+            document.getElementById('res-student-grade').textContent = record.grade;
+            document.getElementById('res-exam-title').textContent = record.exam;
+
+            document.getElementById('res-score').textContent = record.score;
+            document.getElementById('res-total').textContent = record.total;
+            document.getElementById('res-percentage').textContent = `${evalData.pct}%`;
+            document.getElementById('res-evaluation').textContent = evalData.label;
+
+            const badge = document.getElementById('res-badge');
+            badge.className = `px-5 py-2 rounded-full font-extrabold text-xs sm:text-sm flex items-center gap-2 ${evalData.badgeClass}`;
+            badge.innerHTML = `<i class="fa-solid ${evalData.icon}"></i><span>${evalData.label}</span>`;
+
+            const bar = document.getElementById('res-progress-bar');
+            bar.className = `h-full rounded-full transition-all duration-700 ${evalData.barColor}`;
+            bar.style.width = `${Math.min(100, Math.max(0, evalData.pct))}%`;
+            document.getElementById('res-bar-label').textContent = `${evalData.pct}%`;
+
+            document.getElementById('res-teacher-note').textContent = (record.note && record.note.trim()) ? record.note : evalData.defaultNote;
+
+            const wrapper = document.getElementById('result-display-wrapper');
+            wrapper.classList.remove('hidden');
+            wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function clearSearchResult() {
+            document.getElementById('result-display-wrapper').classList.add('hidden');
+            document.getElementById('search-error-box').classList.add('hidden');
+            document.getElementById('multiple-matches-box').classList.add('hidden');
+            document.getElementById('search-query').value = '';
+            document.getElementById('search-query').focus();
+        }
+
+        // ================= ADMIN DASHBOARD CRUD & STATS =================
+        function updateAdminStats() {
+            const results = getResults();
+            const count = results.length;
+            document.getElementById('stat-total-students').textContent = count;
+
+            if (count === 0) {
+                document.getElementById('stat-avg-score').textContent = '0%';
+                document.getElementById('stat-highest-score').textContent = '0%';
+                document.getElementById('stat-pass-rate').textContent = '0%';
+                return;
+            }
+
+            let sumPct = 0;
+            let maxPct = 0;
+            let passedCount = 0;
+
+            results.forEach(r => {
+                const pct = r.total > 0 ? Math.round((Number(r.score) / Number(r.total)) * 100) : 0;
+                sumPct += pct;
+                if (pct > maxPct) maxPct = pct;
+                if (pct >= 50) passedCount++;
+            });
+
+            document.getElementById('stat-avg-score').textContent = `${Math.round(sumPct / count)}%`;
+            document.getElementById('stat-highest-score').textContent = `${maxPct}%`;
+            document.getElementById('stat-pass-rate').textContent = `${Math.round((passedCount / count) * 100)}%`;
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-table-body');
+            const filterGrade = document.getElementById('admin-filter-grade').value;
+            const filterQuery = normalizeDigits(document.getElementById('admin-filter-search').value.trim()).toLowerCase();
+
+            const results = getResults().filter(item => {
+                const matchGrade = (filterGrade === 'all') || (item.grade === filterGrade);
+                const matchQuery = !filterQuery ||
+                    item.name.toLowerCase().includes(filterQuery) ||
+                    normalizeDigits(item.code).toLowerCase().includes(filterQuery);
+                return matchGrade && matchQuery;
+            });
+
+            tbody.innerHTML = '';
+
+            if (results.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-500 font-semibold">
+                            لا توجد نتائج مسجلة تطابق معايير البحث الحالية.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            results.forEach(item => {
+                const evalData = evaluatePerformance(Number(item.score), Number(item.total));
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-english font-extrabold text-navy-900">${item.code}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">${item.name}</td>
+                    <td class="py-3.5 px-4 text-xs font-semibold text-slate-600">${item.grade}</td>
+                    <td class="py-3.5 px-4 text-xs font-semibold text-slate-600">${item.exam}</td>
+                    <td class="py-3.5 px-4 font-english font-extrabold text-navy-900">
+                        ${item.score} / ${item.total} <span class="text-xs text-slate-500">(${evalData.pct}%)</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${evalData.badgeClass}">
+                            ${evalData.label}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <div class="inline-flex items-center gap-2">
+                            <button type="button" onclick="editRecord('${item.id}')" title="تعديل" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button type="button" onclick="deleteRecord('${item.id}')" title="حذف" class="w-8 h-8 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Add or Update Single Student Record
+        document.getElementById('admin-result-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const editId = document.getElementById('edit-record-id').value;
+            const name = document.getElementById('admin-name').value.trim();
+            const code = normalizeDigits(document.getElementById('admin-code').value.trim());
+            const grade = document.getElementById('admin-grade').value;
+            const exam = document.getElementById('admin-exam').value.trim();
+            const score = parseFloat(document.getElementById('admin-score').value);
+            const total = parseFloat(document.getElementById('admin-total').value);
+            const note = document.getElementById('admin-note').value.trim();
+
+            if (score > total) {
+                showToast('تنبيه: درجة الطالب أكبر من الدرجة النهائية!');
+                return;
+            }
+
+            let results = getResults();
+
+            if (editId) {
+                // Update existing
+                const idx = results.findIndex(r => r.id === editId);
+                if (idx !== -1) {
+                    results[idx] = { id: editId, name, code, grade, exam, score, total, note };
+                    saveResults(results);
+                    showToast('تم تعديل نتيجة الطالب بنجاح');
+                }
+                cancelEditMode();
+            } else {
+                // Add new
+                const newRecord = {
+                    id: 'rec_' + Date.now(),
+                    name,
+                    code,
+                    grade,
+                    exam,
+                    score,
+                    total,
+                    note
+                };
+                results.unshift(newRecord);
+                saveResults(results);
+                document.getElementById('admin-result-form').reset();
+                document.getElementById('admin-total').value = total;
+                showToast('تمت إضافة نتيجة الطالب بنجاح');
+            }
+
+            updateAdminStats();
+            renderAdminTable();
+        });
+
+        function editRecord(id) {
+            const results = getResults();
+            const record = results.find(r => r.id === id);
+            if (!record) return;
+
+            document.getElementById('edit-record-id').value = record.id;
+            document.getElementById('admin-name').value = record.name;
+            document.getElementById('admin-code').value = record.code;
+            document.getElementById('admin-grade').value = record.grade;
+            document.getElementById('admin-exam').value = record.exam;
+            document.getElementById('admin-score').value = record.score;
+            document.getElementById('admin-total').value = record.total;
+            document.getElementById('admin-note').value = record.note || '';
+
+            document.getElementById('form-section-title').innerHTML = `
+                <i class="fa-solid fa-pen-to-square text-gold-500"></i>
+                <span>تعديل بيانات ودرجة: ${record.name}</span>
+            `;
+            document.getElementById('admin-submit-btn').innerHTML = `
+                <i class="fa-solid fa-check text-gold-400"></i>
+                <span>تحديث النتيجة</span>
+            `;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('admin-result-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEditMode() {
+            document.getElementById('edit-record-id').value = '';
+            document.getElementById('admin-result-form').reset();
+            document.getElementById('admin-total').value = 50;
+            document.getElementById('form-section-title').innerHTML = `
+                <i class="fa-solid fa-circle-plus text-gold-500"></i>
+                <span>إضافة نتيجة طالب جديدة</span>
+            `;
+            document.getElementById('admin-submit-btn').innerHTML = `
+                <i class="fa-solid fa-floppy-disk text-gold-400"></i>
+                <span>حفظ النتيجة</span>
+            `;
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function deleteRecord(id) {
+            let results = getResults();
+            results = results.filter(r => r.id !== id);
+            saveResults(results);
+            updateAdminStats();
+            renderAdminTable();
+            showToast('تم حذف السجل بنجاح');
+        }
+
+        function resetDemoData() {
+            saveResults([...initialDemoResults]);
+            updateAdminStats();
+            renderAdminTable();
+            showToast('تمت استعادة البيانات التجريبية الافتراضية');
+        }
+
+        // ================= BULK IMPORT MODAL LOGIC =================
+        function openBulkImportModal() {
+            document.getElementById('bulk-modal').classList.remove('hidden');
+            document.getElementById('bulk-modal').classList.add('flex');
+        }
+
+        function closeBulkImportModal() {
+            document.getElementById('bulk-modal').classList.add('hidden');
+            document.getElementById('bulk-modal').classList.remove('flex');
+        }
+
+        document.getElementById('bulk-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const grade = document.getElementById('bulk-grade').value;
+            const exam = document.getElementById('bulk-exam').value.trim();
+            const total = parseFloat(document.getElementById('bulk-total').value) || 50;
+            const lines = document.getElementById('bulk-textarea').value.split('
+');
+
+            let results = getResults();
+            let addedCount = 0;
+
+            lines.forEach((line, index) => {
+                const cleanLine = line.trim();
+                if (!cleanLine) return;
+
+                // Split by comma or Arabic comma
+                const parts = cleanLine.split(/[,،]/).map(p => p.trim());
+                if (parts.length >= 3) {
+                    const code = normalizeDigits(parts[0]);
+                    const name = parts[1];
+                    const score = parseFloat(normalizeDigits(parts[2]));
+
+                    if (code && name && !isNaN(score)) {
+                        results.unshift({
+                            id: 'rec_' + Date.now() + '_' + index,
+                            code,
+                            name,
+                            grade,
+                            exam,
+                            score,
+                            total,
+                            note: ''
+                        });
+                        addedCount++;
+                    }
+                }
+            });
+
+            if (addedCount > 0) {
+                saveResults(results);
+                updateAdminStats();
+                renderAdminTable();
+                document.getElementById('bulk-textarea').value = '';
+                closeBulkImportModal();
+                showToast(`تم استيراد وإضافة ${addedCount} طالب بنجاح!`);
+            } else {
+                showToast('تأكد من كتابة البيانات بالصيغة الصحيحة: الكود, الاسم, الدرجة');
+            }
+        });
+
+        // Initialize Page
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            // Ensure initial demo results exist on first visit
+            getResults();
+        });
+    </script>
+</body>
+</html>
